@@ -98,7 +98,7 @@ function buildCharts() {
   state.charts.vib = new Chart($('#chartVib'), { color: c('--accent'), decimals: 2 });
   state.charts.temp = new Chart($('#chartTemp'), { color: c('--warn'), decimals: 0 });
   state.charts.current = new Chart($('#chartCur'), { color: c('--info'), decimals: 1 });
-  state.charts.rpm = new Chart($('#chartRpm'), { color: c('--ok'), decimals: 0 });
+  state.charts.rpm = new Chart($('#chartRpm'), { color: c('--ok'), decimals: 0, minSpan: 40 });
   refreshChartLines();
 }
 function refreshChartLines() {
@@ -171,9 +171,11 @@ function renderLive() {
   ring.style.stroke = d.overall === 'ok' ? 'var(--ok)' : d.overall === 'warn' ? 'var(--warn)' : 'var(--danger)';
   $('#healthVal').textContent = d.health;
 
-  const label = d.overall === 'ok' ? 'الماكينة سليمة' : d.overall === 'warn' ? 'تحذير — راجع التشخيص' : 'خطر — أوقف الماكينة وراجع';
+  const label = d.overall === 'ok' ? 'الماكينة سليمة' : d.overall === 'warn' ? 'تحذير' : 'خطر';
   $('#statusLabel').textContent = label;
-  $('#statusSub').textContent = `${ZONE_LABEL[d.zone]} — ${ZONE_MEANING[d.zone]}`;
+  $('#statusSub').textContent = d.overall === 'danger'
+    ? `أوقف الماكينة وراجع التشخيص — ${ZONE_LABEL[d.zone]}`
+    : `${ZONE_LABEL[d.zone]} — ${ZONE_MEANING[d.zone]}`;
   $('#rulText').textContent = `العمر المتبقي: ${d.rul.text}`;
   $('#faultText').textContent = `العطل المحتمل: ${faultName(d.faultId)}`;
 
@@ -190,6 +192,7 @@ function renderLive() {
   $('#badge-rpm').className = 'metric-badge na';
   $('#thr-rpm').textContent = `سرعة اللوحة ${d.th.rpm.rated} RPM`;
   $('#marker-rpm').style.display = 'none';
+  $('#bar-rpm').classList.add('nozones');
 
   renderDiagnostics();
 }
@@ -237,14 +240,12 @@ function renderDiagnostics() {
   $('#rulBig').textContent = d.rul.text;
   $('#rulNote').textContent = d.rul.detail + ' (تقدير حسابي، مش تنبؤ معتمد.)';
 
-  const tbody = $('#evidenceTable tbody');
-  tbody.innerHTML = d.evidence.map((r) => `
-    <tr>
-      <td>${r.name}</td>
-      <td>${r.value}</td>
-      <td style="font-size:.72rem;color:var(--muted)">${r.ref}</td>
-      <td><span class="tag ${r.state}">${r.tag}</span></td>
-    </tr>`).join('');
+  $('#evidenceList').innerHTML = d.evidence.map((r) => `
+    <div class="ev-item">
+      <div class="ev-top"><span class="ev-name">${r.name}</span><span class="tag ${r.state}">${r.tag}</span></div>
+      <div class="ev-value">${r.value}</div>
+      <div class="ev-ref">${r.ref}</div>
+    </div>`).join('');
 
   $('#actionsList').innerHTML = d.actions.map((a) => `<li>${a}</li>`).join('');
 
