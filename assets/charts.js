@@ -9,6 +9,7 @@ export class Chart {
     this.unit = opts.unit || '';
     this.decimals = opts.decimals ?? 2;
     this.lines = opts.lines || [];
+    this.minSpan = opts.minSpan ?? 0;
     this.data = [];
     this.resize();
   }
@@ -51,7 +52,13 @@ export class Chart {
     let min = Math.min(...vals);
     let max = Math.max(...vals);
     if (!isFinite(min) || !isFinite(max)) { min = 0; max = 1; }
-    const span = max - min || 1;
+    let span = max - min || 1;
+    if (this.minSpan && span < this.minSpan) {
+      const mid = (max + min) / 2;
+      min = mid - this.minSpan / 2;
+      max = mid + this.minSpan / 2;
+      span = this.minSpan;
+    }
     min = Math.max(0, min - span * 0.15);
     max = max + span * 0.15;
 
