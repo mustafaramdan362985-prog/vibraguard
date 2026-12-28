@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VibraGuard — نظام الصيانة التنبؤية</title>
+<meta name="description" content="VibraGuard — نظام صيانة تنبؤية للماكينات الدوارة: مراقبة الاهتزاز والحرارة والتيار والسرعة، تشخيص مبدئي مبني على معايير ISO، وعمل أوفلاين.">
+<meta name="theme-color" content="#070b14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <svg class="brand-logo" viewBox="0 0 48 48" aria-hidden="true">
+      <rect x="2" y="2" width="44" height="44" rx="12" fill="#0d1a2e" stroke="#22d3ee" stroke-width="2"/>
+      <path d="M8 26h6l4-10 6 20 4-12 3 6h9" fill="none" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div class="brand-text">
+      <span class="brand-en">VibraGuard</span>
+      <span class="brand-ar">نظام الصيانة التنبؤية</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span id="modeChip" class="chip chip-sim">محاكاة</span>
+    <button id="btnTheme" class="icon-btn" type="button" title="الوضع الليلي / النهاري" aria-label="تبديل الوضع الليلي والنهاري">🌙</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="أقسام التطبيق">
+  <button class="tab active" data-view="dashboard" type="button">لوحة المراقبة</button>
+  <button class="tab" data-view="diagnostics" type="button">التشخيص</button>
+  <button class="tab" data-view="log" type="button">سجل الأعطال</button>
+  <button class="tab" data-view="live" type="button">بيانات حقيقية</button>
+  <button class="tab" data-view="standards" type="button">المعايير والمصادر</button>
+</nav>
+
+<main>
+
+  <!-- ============ لوحة المراقبة ============ -->
+  <section class="view active" id="view-dashboard">
+
+    <div class="status-banner" id="statusBanner" data-state="ok">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-center">
+          <b id="healthVal">--</b>
+          <span>%</span>
+          <em>نسبة الصحة</em>
+        </div>
+      </div>
+      <div class="status-main">
+        <div class="status-label" id="statusLabel">جارٍ التشغيل…</div>
+        <div class="status-sub" id="statusSub">بانتظار أول قراءة</div>
+        <div class="status-meta">
+          <span id="rulText">العمر المتبقي: —</span>
+          <span id="faultText">العطل المحتمل: —</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <div class="panel sim-panel" id="simPanel">
+      <div class="panel-head">
+        <h2>وضع المحاكاة</h2>
+        <span class="panel-hint">اختر عطلاً لمحاكاة أعراضه الفيزيائية</span>
+      </div>
+      <div class="fault-buttons" id="faultButtons"></div>
+      <label class="slider-row">
+        <span class="slider-label">شدة العطل</span>
+        <input type="range" id="severity" min="0" max="100" step="1" value="0">
+        <output id="severityVal">0%</output>
+      </label>
+      <div class="sim-actions">
+        <button id="btnRun" class="btn btn-primary" type="button">إيقاف المحاكاة</button>
+        <button id="btnReset" class="btn" type="button">تصفير</button>
+      </div>
+    </div>
+
+    <div class="charts-wrap">
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>الاهتزاز <span class="en-line">Vibration Velocity</span></h3>
+          <span class="chart-unit">mm/s RMS</span>
+        </div>
+        <canvas id="chartVib" height="120"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>الحرارة <span class="en-line">Bearing Temperature</span></h3>
+          <span class="chart-unit">°C</span>
+        </div>
+        <canvas id="chartTemp" height="120"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>التيار <span class="en-line">Motor Current</span></h3>
+          <span class="chart-unit">A</span>
+        </div>
+        <canvas id="chartCur" height="120"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head">
+          <h3>السرعة <span class="en-line">Rotational Speed</span></h3>
+          <span class="chart-unit">RPM</span>
+        </div>
+        <canvas id="chartRpm" height="120"></canvas>
+      </div>
+    </div>
+
+    <p class="fine-print">
+      كل الحدود المعروضة داخل التطبيق مأخوذة من معايير أو مراجع مذكورة في قسم
+      <button class="link-btn" data-goto="standards" type="button">المعايير والمصادر</button>.
+      الحدود اللي ملهاش مرجع مكتوب جنبها «لا يوجد حد قياسي».
+    </p>
+  </section>
+
+  <!-- ============ التشخيص ============ -->
+  <section class="view" id="view-diagnostics">
+    <div class="diag-grid">
+      <div class="panel diag-card">
+        <h2>النتيجة</h2>
+        <div class="diag-fault" id="diagFault">—</div>
+        <div class="diag-conf" id="diagConf">—</div>
+        <div class="conf-bars" id="confBars"></div>
+      </div>
+      <div class="panel diag-card">
+        <h2>العمر الافتراضي المتبقي <span class="en-line">Remaining Useful Life</span></h2>
+        <div class="rul-big" id="rulBig">—</div>
+        <p class="note" id="rulNote">تقدير حسابي من ميل نسبة الصحة، وليس تنبؤاً معتمداً من الشركة المصنعة.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>الأدلة المقروءة من البيانات</h2>
+      <div class="table-wrap">
+        <table class="data-table" id="evidenceTable">
+          <thead>
+            <tr><th>المؤشر</th><th>القيمة</th><th>المرجع / الحد</th><th>الحالة</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>خطوات الفحص والصيانة الموصى بها</h2>
+      <ol class="actions-list" id="actionsList"></ol>
+    </div>
+
+    <details class="panel details">
+      <summary>إزاي التطبيق حسب النتيجة؟</summary>
+      <div id="methodText"></div>
+    </details>
+  </section>
+
+  <!-- ============ سجل الأعطال ============ -->
+  <section class="view" id="view-log">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>سجل الأعطال والتنبيهات</h2>
+        <span class="panel-hint">محفوظ على الجهاز، يعمل أوفلاين</span>
+      </div>
+      <div class="log-toolbar">
+        <input type="search" id="logSearch" placeholder="بحث في السجل…" aria-label="بحث في السجل">
+        <select id="logFilter" aria-label="فلترة حسب النوع">
+          <option value="all">كل الأنواع</option>
+          <option value="bearing">تآكل رولمان بلي</option>
+          <option value="unbalance">عدم اتزان</option>
+          <option value="overheat">سخونة زائدة</option>
+          <option value="overload">حمل زائد</option>
+        </select>
+        <button id="btnExport" class="btn" type="button">تصدير CSV</button>
+        <button id="btnClearLog" class="btn btn-ghost" type="button">مسح</button>
+      </div>
+      <div id="logList" class="log-list"></div>
+      <p class="empty-state" id="logEmpty">لا توجد أحداث مسجلة بعد. يُسجَّل الحدث تلقائياً عند دخول الماكينة نطاق تحذير أو خطر.</p>
+    </div>
+  </section>
+
+  <!-- ============ بيانات حقيقية ============ -->
+  <section class="view" id="view-live">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>استقبال بيانات حقيقية</h2>
+        <span class="panel-hint">من ESP32 أو Raspberry Pi أو أي مصدر يبعت قراءات</span>
+      </div>
+
+      <div class="seg" id="protoSeg">
+        <button class="seg-btn active" data-proto="ws" type="button">WebSocket</button>
+        <button class="seg-btn" data-proto="rest" type="button">REST</button>
+        <button class="seg-btn" data-proto="serial" type="button">Serial</button>
+        <button class="seg-btn" data-proto="mqtt" type="button">MQTT</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="field" id="fieldUrl">
+          <span>عنوان الاتصال</span>
+          <input type="text" id="liveUrl" placeholder="wss://example.com/ws" dir="ltr">
+        </label>
+        <label class="field" id="fieldTopic">
+          <span>الموضوع (Topic)</span>
+          <input type="text" id="liveTopic" placeholder="vibraguard/machine1" dir="ltr">
+        </label>
+        <label class="field" id="fieldBaud">
+          <span>سرعة المنفذ (Baud)</span>
+          <select id="liveBaud">
+            <option>9600</option><option selected>115200</option><option>230400</option><option>921600</option>
+          </select>
+        </label>
+        <label class="field" id="fieldPoll">
+          <span>فاصل السحب (مللي ثانية)</span>
+          <input type="number" id="livePoll" value="1000" min="200" step="100" dir="ltr">
+        </label>
+      </div>
+
+      <div class="sim-actions">
+        <button id="btnConnect" class="btn btn-primary" type="button">اتصال</button>
+        <button id="btnDisconnect" class="btn" type="button">قطع</button>
+        <span class="live-status" id="liveStatus">غير متصل</span>
+      </div>
+
+      <div class="note-box">
+        <h3>صيغة الرسالة المقبولة</h3>
+        <pre dir="ltr" class="code">{"vibration": 0.82, "temperature": 49.4, "current": 3.10, "rpm": 1447, "crest": 3.2}</pre>
+        <p>أو سطر CSV بالترتيب: <code dir="ltr">vibration,temperature,current,rpm</code> مثل <code dir="ltr">0.82,49.4,3.10,1447</code></p>
+        <p class="note">حقل <code>crest</code> اختياري، ويُستخدم لتقدير تآكل الرولمان. لو مفيش طيف ترددي، التشخيص بيبقى أضعف والتطبيق بيقول كده.</p>
+      </div>
+
+      <div class="note-box">
+        <h3>ملاحظة عن MQTT</h3>
+        <p>المتصفح مابيفتحش منفذ MQTT مباشر (1883). التطبيق بيتصل بـ MQTT فوق WebSocket، يعني محتاج وسيط (Broker) بيدعم WebSocket على منفذ زي 8083 أو 8084، زي Mosquitto بإعداد <code dir="ltr">listener 8083</code> و<code dir="ltr">protocol websockets</code>.</p>
+      </div>
+
+      <div class="panel-head"><h3>آخر الرسائل</h3></div>
+      <pre class="code live-log" id="liveLog" dir="ltr">—</pre>
+    </div>
+  </section>
+
+  <!-- ============ المعايير ============ -->
+  <section class="view" id="view-standards">
+    <div class="panel">
+      <h2>الحدود المستخدمة ومصادرها</h2>
+      <p class="note">كل رقم في التطبيق له مصدر مكتوب هنا. لو حد ملهوش مرجع قياسي، التطبيق بيقول كده بصراحة بدل ما يخترع رقم.</p>
+      <div id="standardsBody"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p><b>VibraGuard</b> — مشروع تخرج، هندسة الميكاترونكس. يعمل أوفلاين بعد أول تحميل، بدون تسجيل ولا تتبع.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
