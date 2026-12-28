@@ -1,6 +1,6 @@
 // VibraGuard — محرك التشخيص: النطاقات، نسبة الصحة، العمر المتبقي، نوع العطل.
 
-import { RIG, VIB_CLASSES } from './standards.js?v=20261228c';
+import { RIG, VIB_CLASSES } from './standards.js?v=20261228d';
 
 /** الحدود الفعلية المستخدمة، ومصدر كل حد. */
 export function buildThresholds(s = {}) {
@@ -152,6 +152,14 @@ export function estimateRUL(history, th) {
   for (let i = 0; i < n; i++) {
     num += (xs[i] - mx) * (ys[i] - my);
     den += (xs[i] - mx) ** 2;
+  }
+  const last6 = ys.slice(-6);
+  const spread6 = Math.max(...last6) - Math.min(...last6);
+  if (last6.length >= 5 && spread6 < 2.5) {
+    return {
+      text: `مستقر عند ${Math.round(ys[ys.length - 1])}%`,
+      detail: 'نسبة الصحة ثابتة في آخر القراءات عند المستوى ده. لو المستوى منخفض، المشكلة موجودة لكن مابتتدهورش دلوقتي — راجع التشخيص.'
+    };
   }
   const recent = ys.slice(-12);
   const drop = recent.length >= 2 ? Math.max(...recent) - recent[recent.length - 1] : 0;
