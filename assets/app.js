@@ -1,14 +1,14 @@
 // VibraGuard — منطق الواجهة.
 
-import { FAULTS, RIG, SOURCES, VIB_CLASSES } from './standards.js?v=20261228c';
-import { Simulator, bearingFreqs, permissibleUnbalance } from './physics.js?v=20261228c';
-import { diagnose, buildThresholds, faultName, ZONE_LABEL, ZONE_MEANING } from './diagnostics.js?v=20261228c';
-import { Chart } from './charts.js?v=20261228c';
+import { FAULTS, RIG, SOURCES, VIB_CLASSES } from './standards.js?v=20261228d';
+import { Simulator, bearingFreqs, permissibleUnbalance } from './physics.js?v=20261228d';
+import { diagnose, buildThresholds, faultName, ZONE_LABEL, ZONE_MEANING } from './diagnostics.js?v=20261228d';
+import { Chart } from './charts.js?v=20261228d';
 import {
   loadSettings, saveSettings, loadTheme, saveTheme,
   loadLog, addLogEvent, clearLog, logToCSV, DEFAULT_SETTINGS
-} from './store.js?v=20261228c';
-import { LiveSource } from './live.js?v=20261228c';
+} from './store.js?v=20261228d';
+import { LiveSource } from './live.js?v=20261228d';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
