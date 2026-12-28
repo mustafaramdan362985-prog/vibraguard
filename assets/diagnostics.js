@@ -153,9 +153,9 @@ export function estimateRUL(history, th) {
     num += (xs[i] - mx) * (ys[i] - my);
     den += (xs[i] - mx) ** 2;
   }
-  const recent = ys.slice(-6);
-  const drop = recent.length >= 2 ? recent[0] - recent[recent.length - 1] : 0;
-  if (drop > 8) {
+  const recent = ys.slice(-12);
+  const drop = recent.length >= 2 ? Math.max(...recent) - recent[recent.length - 1] : 0;
+  if (drop >= 10) {
     return { text: 'تدهور مفاجئ', detail: 'نسبة الصحة نزلت بسرعة في آخر قراءات — الحالة تغيّرت مش تدريجياً، راجع التشخيص فوراً بدل انتظار اتجاه طويل المدى.' };
   }
   const slope = den ? num / den : 0; // نقطة صحة لكل قراءة
