@@ -1,17 +1,17 @@
 /* VibraGuard — Service Worker: يعمل أوفلاين، ويجيب التحديثات أول ما النت متاح. */
-const CACHE = 'vibraguard-20261228c';
+const CACHE = 'vibraguard-20261228d';
 const ASSETS = [
   './',
-  './index.html?v=20261228c',
-  './manifest.webmanifest?v=20261228c',
-  './assets/styles.css?v=20261228c',
-  './assets/app.js?v=20261228c',
-  './assets/standards.js?v=20261228c',
-  './assets/physics.js?v=20261228c',
-  './assets/diagnostics.js?v=20261228c',
-  './assets/charts.js?v=20261228c',
-  './assets/store.js?v=20261228c',
-  './assets/live.js?v=20261228c',
+  './index.html?v=20261228d',
+  './manifest.webmanifest?v=20261228d',
+  './assets/styles.css?v=20261228d',
+  './assets/app.js?v=20261228d',
+  './assets/standards.js?v=20261228d',
+  './assets/physics.js?v=20261228d',
+  './assets/diagnostics.js?v=20261228d',
+  './assets/charts.js?v=20261228d',
+  './assets/store.js?v=20261228d',
+  './assets/live.js?v=20261228d',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/favicon.svg'
@@ -43,7 +43,7 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match('./index.html?v=20261228c'))
+        .catch(() => caches.match('./index.html?v=20261228d'))
     );
     return;
   }
