@@ -1,6 +1,6 @@
 // VibraGuard — التخزين المحلي: الإعدادات وسجل الأعطال (يعمل أوفلاين).
 
-import { RIG } from './standards.js';
+import { RIG } from './standards.js?v=20261228c';
 
 const SETTINGS_KEY = 'vibraguard.settings.v1';
 const LOG_KEY = 'vibraguard.log.v1';
