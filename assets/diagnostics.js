@@ -1,6 +1,6 @@
 // VibraGuard — محرك التشخيص: النطاقات، نسبة الصحة، العمر المتبقي، نوع العطل.
 
-import { RIG, VIB_CLASSES } from './standards.js';
+import { RIG, VIB_CLASSES } from './standards.js?v=20261228c';
 
 /** الحدود الفعلية المستخدمة، ومصدر كل حد. */
 export function buildThresholds(s = {}) {
