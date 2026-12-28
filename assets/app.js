@@ -1,14 +1,15 @@
 // VibraGuard — منطق الواجهة.
 
-import { FAULTS, RIG, SOURCES, VIB_CLASSES } from './standards.js?v=20261228d';
-import { Simulator, bearingFreqs, permissibleUnbalance } from './physics.js?v=20261228d';
-import { diagnose, buildThresholds, faultName, ZONE_LABEL, ZONE_MEANING } from './diagnostics.js?v=20261228d';
-import { Chart } from './charts.js?v=20261228d';
+import { FAULTS, RIG, SOURCES, VIB_CLASSES } from './standards.js?v=20261228e';
+import { Simulator, bearingFreqs, permissibleUnbalance } from './physics.js?v=20261228e';
+import { diagnose, buildThresholds, faultName, ZONE_LABEL, ZONE_MEANING } from './diagnostics.js?v=20261228e';
+import { Chart } from './charts.js?v=20261228e';
 import {
   loadSettings, saveSettings, loadTheme, saveTheme,
   loadLog, addLogEvent, clearLog, logToCSV, DEFAULT_SETTINGS
-} from './store.js?v=20261228d';
-import { LiveSource } from './live.js?v=20261228d';
+} from './store.js?v=20261228e';
+import { LiveSource } from './live.js?v=20261228e';
+import { mountDiagram, highlightFault } from './diagram.js?v=20261228e';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -195,6 +196,7 @@ function renderLive() {
   $('#bar-rpm').classList.add('nozones');
 
   renderDiagnostics();
+  highlightFault($('#diagramWrap'), d.faultId, d.overall);
 }
 
 function setCard(id, value, zone, st, thrText, th, raw, kind) {
@@ -424,6 +426,7 @@ function switchView(name) {
   if (name === 'log') renderLog();
   if (name === 'standards') renderStandards();
   if (name === 'diagnostics') renderDiagnostics();
+  if (name === 'diagram' && state.diag) highlightFault($('#diagramWrap'), state.diag.faultId, state.diag.overall);
 }
 
 /* ---------------- البيانات الحقيقية ---------------- */
@@ -507,6 +510,7 @@ function boot() {
   buildCharts();
   setupLive();
   setupLogTools();
+  mountDiagram($('#diagramWrap'));
   renderLog();
 
   $('#btnTheme').addEventListener('click', () => {
