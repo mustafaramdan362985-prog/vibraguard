@@ -137,8 +137,8 @@ main{padding:12px;max-width:1100px;margin:0 auto}
 .ring-center b{font-size:1.5rem;font-weight:800}
 .ring-center span{font-size:.7rem;color:var(--muted);margin-top:-2px}
 .ring-center em{font-style:normal;font-size:.6rem;color:var(--muted);margin-top:4px}
-.status-main{min-width:0}
-.status-label{font-size:1.25rem;font-weight:800}
+.status-main{min-width:0;flex:1}
+.status-label{font-size:1.12rem;font-weight:800;line-height:1.3}
 .status-sub{font-size:.82rem;color:var(--muted);margin-top:2px}
 .status-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:.76rem;color:var(--muted)}
 .status-meta span{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:3px 9px}
@@ -188,6 +188,7 @@ main{padding:12px;max-width:1100px;margin:0 auto}
 }
 .chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
 .chart-head .en-line{display:block;font-size:.62rem;color:var(--muted);direction:ltr;text-align:right;letter-spacing:.5px}
+h2 .en-line,.panel h2 .en-line{display:block;font-size:.64rem;font-weight:400;color:var(--muted);direction:ltr;text-align:right;letter-spacing:.6px;margin-top:2px}
 .chart-unit{font-size:.68rem;color:var(--muted);direction:ltr}
 canvas{width:100%;display:block;border-radius:8px}
 
@@ -314,3 +315,14 @@ input[type="range"]{flex:1;accent-color:var(--accent);height:26px}
 @media (prefers-reduced-motion:reduce){
   *{transition:none !important;animation:none !important}
 }
+
+/* شريط نطاقات محايد للقياسات اللي ملهاش حدود قياسية */
+.zone-bar.nozones .z{background:var(--line);opacity:.55}
+
+/* قائمة الأدلة */
+.ev-list{display:flex;flex-direction:column;gap:8px}
+.ev-item{border:1px solid var(--line);border-radius:12px;padding:10px;background:rgba(255,255,255,.02)}
+.ev-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.ev-name{font-size:.79rem;line-height:1.45}
+.ev-value{font-size:1.02rem;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.ev-ref{font-size:.7rem;color:var(--muted);margin-top:3px;line-height:1.55}
